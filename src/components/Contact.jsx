@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from "react";
+import { FiArrowUpRight, FiCheck, FiLoader, FiMail, FiMapPin, FiPhone, FiSend } from "react-icons/fi";
+import { portfolio } from "../data/portfolio.js";
+import Reveal from "./Reveal.jsx";
+import SectionTitle from "./SectionTitle.jsx";
+
+const initialForm = { name: "", email: "", message: "" };
+
+function validate(form) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = "Please enter your name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "Enter a valid email address.";
+  if (form.message.trim().length < 10) errors.message = "Your message must be at least 10 characters.";
+  return errors;
+}
+
+export default function Contact() {
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState({ kind: "", message: "" });
+  const [sending, setSending] = useState(false);
+  const lastSubmissionAt = useRef(0);
+
+  useEffect(() => {
+    if (status.kind !== "success") return undefined;
+
+    const timeout = window.setTimeout(() => setStatus({ kind: "", message: "" }), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [status]);
+
+  function updateField(event) {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: "" }));
+    if (status.kind) setStatus({ kind: "", message: "" });
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const honeypotValue = new FormData(event.currentTarget).get("contact_check");
+    if (typeof honeypotValue === "string" && honeypotValue.trim()) {
+      setStatus({ kind: "error", message: "Submission blocked by the spam check. Please leave the hidden field empty." });
+      return;
+    }
+
+    const nextErrors = validate(form);
+    setErrors(nextErrors);
+    setStatus({ kind: "", message: "" });
+    if (Object.keys(nextErrors).length) {
+      document.getElementById(Object.keys(nextErrors)[0])?.focus();
+      return;
+    }
+
+    const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
+    if (!endpoint?.trim()) {
+      setStatus({ kind: "error", message: "The contact form is not configured. Set VITE_FORMSPREE_ENDPOINT in the root .env file." });
+      return;
+    }
+
+    const cooldownRemaining = 30_000 - (Date.now() - lastSubmissionAt.current);
+    if (cooldownRemaining > 0) {
+      setStatus({
+        kind: "error",
+        message: `Please wait ${Math.ceil(cooldownRemaining / 1000)} seconds before sending another message.`,
+      });
+      return;
+    }
+
+    lastSubmissionAt.current = Date.now();
+    setSending(true);
+
+    try {
+      const response = await fetch(endpoint.trim(), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        let responseData;
+        try {
+          responseData = await response.json();
+        } catch (parseError) {
+          const parseMessage = parseError instanceof Error ? ` ${parseError.message}` : "";
+          throw new Error(`Formspree returned an unreadable error response (HTTP ${response.status}).${parseMessage}`);
+        }
+
+        const errorMessages = [
+          typeof responseData?.error === "string" ? responseData.error : "",
+          ...(Array.isArray(responseData?.errors)
+            ? responseData.errors.map((error) => typeof error?.message === "string" ? error.message : "")
+            : []),
+        ].filter(Boolean);
+        throw new Error(errorMessages.join(" ") || `Formspree request failed (HTTP ${response.status}).`);
+      }
+
+      setForm(initialForm);
+      setErrors({});
+      setStatus({ kind: "success", message: "Thanks! Your message has been sent, I'll reply soon." });
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "An unexpected network error occurred.";
+      setStatus({ kind: "error", message: `Sorry, your message couldn't be sent: ${errorMessage}` });
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <section className="section section-contact" id="contact">
+      <div className="content-width">
+        <SectionTitle eyebrow="Contact" title="Let’s work together." subtitle="Have a project or an idea? Send me a message." number="04" />
+        <div className="contact-layout">
+          <Reveal className="contact-info">
+            <h3>Tell me what you’re building.</h3>
+            <p>Tell me about your project or idea, or email me directly.</p>
+            <a href={`mailto:${portfolio.email}`}><span><FiMail /></span><div><small>Email me</small>{portfolio.email}</div><FiArrowUpRight className="contact-link-arrow" /></a>
+            <a href={`tel:${portfolio.phone.replaceAll("-", "")}`}><span><FiPhone /></span><div><small>Call me</small>{portfolio.phone}</div><FiArrowUpRight className="contact-link-arrow" /></a>
+            <div className="contact-location"><span><FiMapPin /></span><div><small>Based in</small>{portfolio.location}</div></div>
+            <div className="contact-stamp" aria-hidden="true"><FiSend /><span>FREELANCE &amp;<br />COLLABORATION</span></div>
+          </Reveal>
+          <Reveal className="contact-form-card">
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="contact-honeypot" aria-hidden="true">
+                <label htmlFor="contact-check">Leave this field empty</label>
+                <input id="contact-check" name="contact_check" type="text" tabIndex="-1" autoComplete="off" />
+              </div>
+              <div className="form-field">
+                <label htmlFor="name">Your name</label>
+                <input id="name" name="name" type="text" autoComplete="name" placeholder="Jane Smith" value={form.name} onChange={updateField} required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
+                {errors.name && <span className="field-error" id="name-error">{errors.name}</span>}
+              </div>
+              <div className="form-field">
+                <label htmlFor="email">Email address</label>
+                <input id="email" name="email" type="email" autoComplete="email" placeholder="jane@example.com" value={form.email} onChange={updateField} required aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} />
+                {errors.email && <span className="field-error" id="email-error">{errors.email}</span>}
+              </div>
+              <div className="form-field">
+                <label htmlFor="message">Your message</label>
+                <textarea id="message" name="message" rows="4" placeholder="Tell me about your project..." value={form.message} onChange={updateField} required aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} />
+                {errors.message && <span className="field-error" id="message-error">{errors.message}</span>}
+              </div>
+              <button className="button button-primary submit-button" type="submit" disabled={sending}>
+                {sending ? <><FiLoader className="submit-spinner" aria-hidden="true" /> Sending...</> : <>Send Message <FiArrowUpRight aria-hidden="true" /></>}
+              </button>
+              {status.message && (
+                <p className={`form-status status-${status.kind}`} role="status" aria-live="polite">
+                  {status.kind === "success" && <FiCheck aria-hidden="true" />} {status.message}
+                </p>
+              )}
+            </form>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#090b10"/>
+  <circle cx="1020" cy="80" r="300" fill="#c4f36b" opacity=".08"/>
+  <text x="100" y="265" fill="#c4f36b" font-family="Arial,sans-serif" font-size="28">PORTFOLIO / 2026</text>
+  <text x="100" y="365" fill="#f4f5f0" font-family="Arial,sans-serif" font-size="76" font-weight="700">Muhammad Awais</text>
+  <text x="100" y="435" fill="#a8aca5" font-family="Arial,sans-serif" font-size="30">MERN Stack Developer · Flutter Developer</text>
+</svg>

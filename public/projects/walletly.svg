@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 850">
+  <rect width="430" height="850" fill="#0d1713"/>
+  <circle cx="348" cy="82" r="142" fill="#c4f36b" opacity=".07"/>
+  <text x="36" y="58" fill="#9eafa2" font-family="Arial,sans-serif" font-size="14">9:41</text>
+  <path d="M346 47h24m-20-5v5m8-9v9m8-13v13" stroke="#d8e3d8" stroke-width="2" stroke-linecap="round"/>
+  <text x="36" y="123" fill="#b5c8b7" font-family="Arial,sans-serif" font-size="15">Good morning</text>
+  <text x="36" y="160" fill="#f2f5ed" font-family="Arial,sans-serif" font-size="29" font-weight="700">Walletly</text>
+  <circle cx="371" cy="146" r="20" fill="#1b2a21"/>
+  <path d="M365 146h12m-6-6v12" stroke="#c4f36b" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="28" y="191" width="374" height="189" rx="22" fill="#1b2b21" stroke="#ffffff" stroke-opacity=".1"/>
+  <text x="53" y="231" fill="#a9bdad" font-family="Arial,sans-serif" font-size="13">TOTAL BALANCE</text>
+  <text x="53" y="272" fill="#f2f5ed" font-family="Arial,sans-serif" font-size="31" font-weight="700">My finances</text>
+  <path d="M54 319h96" stroke="#c4f36b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M174 319h57" stroke="#9db8a0" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M255 319h93" stroke="#9db8a0" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+  <text x="53" y="353" fill="#a9bdad" font-family="Arial,sans-serif" font-size="12">Income &amp; expenses in one place</text>
+  <text x="31" y="432" fill="#f2f5ed" font-family="Arial,sans-serif" font-size="18" font-weight="700">This month</text>
+  <rect x="29" y="451" width="178" height="99" rx="17" fill="#15221a" stroke="#ffffff" stroke-opacity=".08"/>
+  <circle cx="58" cy="482" r="14" fill="#c4f36b" fill-opacity=".15"/>
+  <path d="M58 489v-14m-5 5 5-5 5 5" fill="none" stroke="#c4f36b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="83" y="483" fill="#a9bdad" font-family="Arial,sans-serif" font-size="12">INCOME</text>
+  <text x="49" y="523" fill="#eef2e9" font-family="Arial,sans-serif" font-size="15" font-weight="600">Track deposits</text>
+  <rect x="222" y="451" width="179" height="99" rx="17" fill="#15221a" stroke="#ffffff" stroke-opacity=".08"/>
+  <circle cx="251" cy="482" r="14" fill="#f1a591" fill-opacity=".13"/>
+  <path d="M251 475v14m-5-5 5 5 5-5" fill="none" stroke="#f1a591" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="276" y="483" fill="#a9bdad" font-family="Arial,sans-serif" font-size="12">EXPENSES</text>
+  <text x="242" y="523" fill="#eef2e9" font-family="Arial,sans-serif" font-size="15" font-weight="600">Track spending</text>
+  <text x="31" y="601" fill="#f2f5ed" font-family="Arial,sans-serif" font-size="18" font-weight="700">Recent activity</text>
+  <rect x="29" y="620" width="372" height="154" rx="17" fill="#15221a" stroke="#ffffff" stroke-opacity=".08"/>
+  <circle cx="62" cy="661" r="15" fill="#24382a"/>
+  <path d="M56 661h12m-6-6v12" stroke="#c4f36b" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="91" y="650" width="127" height="7" rx="3.5" fill="#e0e8dd" opacity=".9"/>
+  <rect x="91" y="665" width="80" height="6" rx="3" fill="#94a995" opacity=".75"/>
+  <path d="M55 698h320" stroke="#ffffff" stroke-opacity=".08"/>
+  <circle cx="62" cy="733" r="15" fill="#24382a"/>
+  <path d="M56 733h12m-6-6v12" stroke="#c4f36b" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="91" y="722" width="115" height="7" rx="3.5" fill="#e0e8dd" opacity=".9"/>
+  <rect x="91" y="737" width="91" height="6" rx="3" fill="#94a995" opacity=".75"/>
+  <rect x="29" y="798" width="372" height="1" fill="#ffffff" fill-opacity=".12"/>
+  <circle cx="98" cy="821" r="4" fill="#c4f36b"/><circle cx="215" cy="821" r="4" fill="#607265"/><circle cx="332" cy="821" r="4" fill="#607265"/>
+</svg>
