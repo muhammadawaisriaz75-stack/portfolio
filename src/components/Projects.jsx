@@ -60,12 +60,12 @@ export default function Projects() {
                 className={`project-card-slot${project.featured ? " project-card-slot-featured" : ""}`}
                 key={project.id}
                 layout={!shouldReduceMotion}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 30, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, y: 10, scale: 0.99 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: 14, scale: 0.98 }}
                 transition={{
-                  duration: shouldReduceMotion ? 0 : 0.34,
-                  delay: shouldReduceMotion ? 0 : index * 0.04,
+                  duration: shouldReduceMotion ? 0 : 0.48,
+                  delay: shouldReduceMotion ? 0 : index * 0.07,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >

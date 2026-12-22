@@ -27,7 +27,7 @@ export default function Skills() {
           {portfolio.skills.map((group, groupIndex) => {
             const Icon = icons[group.icon];
             return (
-              <Reveal key={group.category} delay={(groupIndex % 4) * 0.04}>
+              <Reveal key={group.category} delay={(groupIndex % 4) * 0.07}>
                 <motion.article
                   className="skill-group"
                   whileHover={shouldReduceMotion ? undefined : { y: -3 }}

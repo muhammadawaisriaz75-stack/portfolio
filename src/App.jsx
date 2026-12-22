@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { ScrollTrigger } from "./lib/gsap.js";
 import About from "./components/About.jsx";
 import Contact from "./components/Contact.jsx";
 import Education from "./components/Education.jsx";
@@ -26,6 +27,7 @@ function getInitialTheme() {
 
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
+  const [introReady, setIntroReady] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -43,6 +45,7 @@ export default function App() {
     function syncLenis() {
       lenis?.destroy();
       lenis = motionPreference.matches ? undefined : new Lenis({ autoRaf: true, anchors: true });
+      lenis?.on("scroll", ScrollTrigger.update);
     }
 
     syncLenis();
@@ -56,12 +59,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <>
-        <PageLoader />
+        <PageLoader onComplete={() => setIntroReady(true)} />
         <SitePolish />
         <a className="skip-link" href="#main-content">Skip to content</a>
         <Navbar theme={theme} onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")} />
         <main id="main-content">
-          <Hero />
+          <Hero introReady={introReady} />
           <About />
           <Skills />
           <Experience />

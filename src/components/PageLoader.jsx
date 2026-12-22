@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-export default function PageLoader() {
+export default function PageLoader({ onComplete }) {
   const [visible, setVisible] = useState(true);
   const shouldReduceMotion = useReducedMotion();
 
@@ -16,7 +16,7 @@ export default function PageLoader() {
   }, [shouldReduceMotion]);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onComplete}>
       {visible && (
         <motion.div
           className="page-loader"

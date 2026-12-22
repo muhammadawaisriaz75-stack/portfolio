@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { FiArrowDown, FiArrowUpRight, FiGithub, FiLinkedin, FiSmartphone } from "react-icons/fi";
 import { portfolio } from "../data/portfolio.js";
+import { gsap } from "../lib/gsap.js";
 
 function useTypingEffect(words) {
   const [wordIndex, setWordIndex] = useState(0);
@@ -32,19 +33,36 @@ function useTypingEffect(words) {
   return text;
 }
 
-export default function Hero() {
+export default function Hero({ introReady }) {
   const role = useTypingEffect(portfolio.roles);
+  const heroRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  useLayoutEffect(() => {
+    const root = heroRef.current;
+    if (!root || !introReady || shouldReduceMotion) return undefined;
+
+    const context = gsap.context(() => {
+      const timeline = gsap.timeline();
+
+      timeline
+        .fromTo(".hero-kicker", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" })
+        .fromTo("#hero-title", { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: "power3.out" }, "-=0.25")
+        .fromTo(".hero-intro", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.58, ease: "power3.out" }, "-=0.28")
+        .fromTo(".hero-mobile-highlight", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.48, ease: "power3.out" }, "-=0.22")
+        .fromTo(".hero-actions .button", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.46, stagger: 0.09, ease: "power3.out" }, "-=0.18")
+        .fromTo(".hero-art", { autoAlpha: 0, y: 24, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.82, ease: "power3.out" }, "<")
+        .fromTo(".hero-bottom", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.48, ease: "power3.out" }, "-=0.48");
+    }, root);
+
+    return () => context.revert();
+  }, [introReady, shouldReduceMotion]);
 
   return (
-    <section className="hero-section" id="home" aria-labelledby="hero-title">
+    <section ref={heroRef} className="hero-section" id="home" aria-labelledby="hero-title">
       <div className="hero-grid" aria-hidden="true" />
       <div className="hero-content content-width">
-        <motion.div
-          className="hero-copy"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <div className="hero-copy">
           <p className="hero-kicker"><span className="status-dot" /> {portfolio.title}</p>
           <h1 id="hero-title">
             Muhammad
@@ -83,18 +101,13 @@ export default function Hero() {
               Scroll to explore <span><FiArrowDown aria-hidden="true" /></span>
             </a>
           </div>
-        </motion.div>
-        <motion.div
-          className="hero-art"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.58, delay: 0.08 }}
-        >
+        </div>
+        <div className="hero-art">
           <div className="art-orbit orbit-one" aria-hidden="true" />
           <div className="art-orbit orbit-two" aria-hidden="true" />
           <div className="art-core">
             <img
-              src="/Young%20Man%20Cutout%20in%20Checkered%20Shirt.png"
+              src="/Professional%20Portrait%20in%20Black%20Attire.png"
               alt="Muhammad Awais, MERN Stack and Flutter developer from Lahore"
               width="1024"
               height="1535"
@@ -114,7 +127,7 @@ export default function Hero() {
           </div>
           <span className="art-label label-top" aria-hidden="true">FULL-STACK<br />DEVELOPER</span>
           <span className="art-label label-bottom" aria-hidden="true">LAHORE · PK</span>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,17 +1,11 @@
-import { motion, useReducedMotion } from "framer-motion";
+import useGsapReveal from "../hooks/useGsapReveal.js";
 
 export default function Reveal({ children, className = "", delay = 0 }) {
-  const shouldReduceMotion = useReducedMotion();
+  const elementRef = useGsapReveal({ delay });
 
   return (
-    <motion.div
-      className={className}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.99 }}
-      whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.58, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <div ref={elementRef} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
