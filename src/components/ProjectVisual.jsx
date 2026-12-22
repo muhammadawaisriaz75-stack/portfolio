@@ -1,26 +1,29 @@
 import { useEffect, useState } from "react";
 import { FiImage } from "react-icons/fi";
 
-function ProjectImage({ image, large }) {
+function ProjectImage({ project, large }) {
   const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(!image);
+  const [failed, setFailed] = useState(!project.image);
 
   useEffect(() => {
     setLoaded(false);
-    setFailed(!image);
-  }, [image]);
+    setFailed(!project.image);
+  }, [project.image]);
 
   return (
-    <div className={`project-image-stage ${loaded ? "image-loaded" : ""} ${failed ? "image-failed" : ""}`} aria-hidden="true">
-      <div className="project-image-placeholder">
-        <FiImage />
+    <div className={`project-image-stage ${loaded ? "image-loaded" : ""} ${failed ? "image-failed" : ""}`}>
+      <div className="project-image-placeholder" aria-hidden="true">
+        <FiImage aria-hidden="true" />
       </div>
-      {!failed && image && (
+      {!failed && project.image && (
         <img
-          src={image}
-          alt=""
+          src={project.image}
+          alt={`${project.title} ${project.category === "Mobile" ? "app" : "project"} preview`}
+          width={project.category === "Mobile" ? "430" : "1200"}
+          height={project.category === "Mobile" ? "850" : "680"}
           loading={large ? "eager" : "lazy"}
           fetchPriority={large ? "high" : undefined}
+          decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
         />
@@ -34,11 +37,11 @@ export default function ProjectVisual({ project, large = false }) {
 
   if (project.category === "Mobile") {
     return (
-      <div className={`${visualClass} project-visual-mobile`} role="img" aria-label={`${project.title} app preview`}>
+      <div className={`${visualClass} project-visual-mobile`}>
         <div className="project-phone-frame">
           <div className="project-phone-earpiece" />
           <div className="project-phone-screen">
-            <ProjectImage image={project.image} large={large} />
+            <ProjectImage project={project} large={large} />
           </div>
         </div>
       </div>
@@ -46,8 +49,8 @@ export default function ProjectVisual({ project, large = false }) {
   }
 
   return (
-    <div className={visualClass} role="img" aria-label={`${project.title} project preview`}>
-      <ProjectImage image={project.image} large={large} />
+    <div className={visualClass}>
+      <ProjectImage project={project} large={large} />
     </div>
   );
 }

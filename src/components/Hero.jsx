@@ -86,32 +86,34 @@ export default function Hero() {
         </motion.div>
         <motion.div
           className="hero-art"
-          aria-hidden="true"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.58, delay: 0.08 }}
         >
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
+          <div className="art-orbit orbit-one" aria-hidden="true" />
+          <div className="art-orbit orbit-two" aria-hidden="true" />
           <div className="art-core">
             <img
               src="/Young%20Man%20Cutout%20in%20Checkered%20Shirt.png"
-              alt=""
+              alt="Muhammad Awais, MERN Stack and Flutter developer from Lahore"
+              width="1024"
+              height="1535"
               fetchPriority="high"
+              decoding="async"
             />
-            <i />
+            <i aria-hidden="true" />
           </div>
-          <div className="code-card code-card-top">
+          <div className="code-card code-card-top" aria-hidden="true">
             <span className="code-dot" />
             <span>const</span> stack = <b>&quot;MERN + Flutter&quot;</b>;
           </div>
-          <div className="code-card code-card-bottom">
+          <div className="code-card code-card-bottom" aria-hidden="true">
             <span className="code-line"><i>01</i> const web = <b>&quot;React + Node&quot;</b>;</span>
             <span className="code-line"><i>02</i> const mobile = <b>&quot;Flutter&quot;</b>;</span>
             <span className="code-line"><i>03</i> export {"{"} web, mobile {"}"}</span>
           </div>
-          <span className="art-label label-top">FULL-STACK<br />DEVELOPER</span>
-          <span className="art-label label-bottom">LAHORE · PK</span>
+          <span className="art-label label-top" aria-hidden="true">FULL-STACK<br />DEVELOPER</span>
+          <span className="art-label label-bottom" aria-hidden="true">LAHORE · PK</span>
         </motion.div>
       </div>
     </section>

@@ -318,6 +318,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .form-status { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 10px; }.status-success { color: var(--accent); }.status-error { color: #ff9292; }
 .form-status svg { flex: none; }
 .site-footer { border-top: 1px solid var(--line); }
+.footer-profile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.footer-profile p { margin: 0; color: var(--muted); font-size: 10px; }
+.footer-profile-links { display: flex; gap: 14px; font-size: 10px; }
+.footer-profile-links a { color: var(--subtle); transition: color .2s ease; }
+.footer-profile-links a:hover { color: var(--accent); }
 .footer-inner { display: flex; min-height: 87px; align-items: center; justify-content: space-between; gap: 20px; }
 .footer-brand { font-size: 11px; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s ease; }.footer-brand:hover { text-decoration-color: var(--accent); }.footer-brand .brand-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 14px; }
 .footer-inner > p, .footer-right > span { color: var(--subtle); font-size: 9px; }

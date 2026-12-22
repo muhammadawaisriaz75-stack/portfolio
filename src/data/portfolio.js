@@ -5,7 +5,7 @@ export const portfolio = {
   email: "muhammadawaisriaz75@gmail.com",
   phone: "+92-329-6449013",
   linkedin: "https://www.linkedin.com/in/muhammad-awais-57981335a",
-  github: "#",
+  github: "https://github.com/muhammadawaisriaz75-stack",
   roles: [
     "MERN Stack Developer",
     "Flutter Developer",
@@ -13,9 +13,9 @@ export const portfolio = {
     "Node.js Developer",
   ],
   tagline:
-    "I'm Awais, a full-stack developer from Lahore. I build web apps with React and Node.js, and mobile apps with Flutter.",
+    "I'm Muhammad Awais, a MERN Stack Developer and Flutter Developer from Lahore. I build web apps with React and Node.js, and mobile apps with Flutter.",
   about:
-    "I work as a Full-Stack Developer at BriskDev, building features with React, Node.js, Express, and MongoDB. I use JavaScript (ES6+), Tailwind CSS, reusable components, REST APIs, and JWT authentication, and I collaborate with Git and GitHub. I have 1+ year of experience building cross-platform Flutter apps with Dart, Firebase, and Supabase. I also work with GitHub Actions and AI coding agents, and build AI integrations and n8n chatbots.",
+    "I'm a MERN Stack Developer and Flutter Developer from Lahore, Pakistan. I work as a Full-Stack Developer at BriskDev, building features with React, Node.js, Express, and MongoDB. I use JavaScript (ES6+), Tailwind CSS, reusable components, REST APIs, and JWT authentication, and I collaborate with Git and GitHub. I have 1+ year of experience building cross-platform Flutter apps with Dart, Firebase, and Supabase. I also work with GitHub Actions and AI coding agents, and build AI integrations and n8n chatbots.",
   skills: [
     {
       category: "Frontend",
