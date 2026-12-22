@@ -14,8 +14,11 @@ export const portfolio = {
   ],
   tagline:
     "I'm Muhammad Awais, a MERN Stack Developer and Flutter Developer from Lahore. I build web apps with React and Node.js, and mobile apps with Flutter.",
-  about:
-    "I'm a MERN Stack Developer and Flutter Developer from Lahore, Pakistan. I work as a Full-Stack Developer at BriskDev, building features with React, Node.js, Express, and MongoDB. I use JavaScript (ES6+), Tailwind CSS, reusable components, REST APIs, and JWT authentication, and I collaborate with Git and GitHub. I have 1+ year of experience building cross-platform Flutter apps with Dart, Firebase, and Supabase. I also work with GitHub Actions and AI coding agents, and build AI integrations and n8n chatbots.",
+  about: [
+    "I'm a MERN Stack Developer and Flutter Developer from Lahore, Pakistan. I work as a Full-Stack Developer at BriskDev, building features with React, Node.js, Express, and MongoDB.",
+    "I use JavaScript (ES6+), Tailwind CSS, reusable components, REST APIs, and JWT authentication, and I collaborate with Git and GitHub. I have 1+ year of experience building cross-platform Flutter apps with Dart, Firebase, and Supabase.",
+    "I also work with GitHub Actions and AI coding agents, and build AI integrations and n8n chatbots.",
+  ],
   skills: [
     {
       category: "Frontend",
@@ -211,11 +214,13 @@ export const portfolio = {
     {
       qualification: "Bachelor of Information Technology",
       period: "2025 - Present",
+      current: true,
       institution: "Virtual University of Pakistan",
     },
     {
       qualification: "FSc Pre-Medical",
       period: "2022 - 2024",
+      current: false,
       institution: "Superior College Sargodha",
     },
   ],

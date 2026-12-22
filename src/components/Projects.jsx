@@ -27,7 +27,7 @@ export default function Projects() {
   return (
     <section className="section section-projects" id="projects">
       <div className="content-width">
-        <SectionTitle eyebrow="Work" title="Projects I’ve built." subtitle="I’ve built MERN web apps, responsive frontend projects, and Walletly, my Flutter expense tracker." number="02" />
+        <SectionTitle eyebrow="Work" title="Selected projects." subtitle="Full-stack web apps, frontend builds, and Flutter mobile projects." number="02" />
         <div className="project-toolbar">
           <p><span>{String(projects.length).padStart(2, "0")}</span> projects</p>
           <div className="project-filters" role="group" aria-label="Filter projects by category">
@@ -57,7 +57,7 @@ export default function Projects() {
           <AnimatePresence mode="popLayout" initial={false}>
             {visibleProjects.map((project, index) => (
               <motion.div
-                className="project-card-slot"
+                className={`project-card-slot${project.featured ? " project-card-slot-featured" : ""}`}
                 key={project.id}
                 layout={!shouldReduceMotion}
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}

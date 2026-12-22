@@ -7,22 +7,38 @@ export default function Education() {
   return (
     <section className="section section-education" id="education">
       <div className="content-width">
-        <SectionTitle eyebrow="Education" title="I studied at Superior College and now study IT at Virtual University." />
+        <SectionTitle eyebrow="Education" title="Education & languages." subtitle="My academic background and spoken languages." />
         <div className="education-layout">
           <div className="education-list">
             {portfolio.education.map((item, index) => (
               <Reveal key={item.qualification} delay={index * 0.1}>
-                <article className="education-card">
+                <article className={`education-card${item.current ? " education-card-current" : ""}`}>
                   <span className="education-icon"><FiBookOpen aria-hidden="true" /></span>
-                  <div><span className="education-period">{item.period}</span><h3>{item.qualification}</h3><p>{item.institution}</p></div>
+                  <div className="education-card-content">
+                    <div className="education-meta">
+                      <span className="education-period">{item.period}</span>
+                      {item.current && <span className="education-status">In progress</span>}
+                    </div>
+                    <h3>{item.qualification}</h3>
+                    <p>{item.institution}</p>
+                  </div>
                 </article>
               </Reveal>
             ))}
           </div>
           <Reveal className="languages-card" delay={0.12}>
-            <div className="languages-heading"><span className="education-icon"><FiGlobe aria-hidden="true" /></span><h3>Languages</h3></div>
+            <div className="languages-heading">
+              <span className="education-icon"><FiGlobe aria-hidden="true" /></span>
+              <div>
+                <span className="languages-kicker">Communication</span>
+                <h3>Languages</h3>
+              </div>
+            </div>
             {portfolio.languages.map((language) => (
-              <div className="language-row" key={language.name}><span>{language.name}</span><span>{language.level}</span></div>
+              <div className="language-row" key={language.name}>
+                <span>{language.name}</span>
+                <span className="language-level">{language.level}</span>
+              </div>
             ))}
           </Reveal>
         </div>
