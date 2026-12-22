@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mirza-awais.vercel.app/sitemap.xml
+Sitemap: https://mirzaawaisriaz.vercel.app/sitemap.xml
