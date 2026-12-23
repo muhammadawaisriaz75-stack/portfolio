@@ -1,9 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import { FiArrowUpRight, FiMapPin } from "react-icons/fi";
 import Reveal from "./Reveal.jsx";
-import SectionTitle from "./SectionTitle.jsx";
 import { portfolio } from "../data/portfolio.js";
+import { gsap } from "../lib/gsap.js";
 
 function AnimatedMetric({ value, label }) {
   const metricRef = useRef(null);
@@ -31,37 +30,45 @@ function AnimatedMetric({ value, label }) {
   );
 }
 
+const lead = "I build full-stack web apps and cross-platform mobile apps.";
+
+function ScrollLead() {
+  const leadRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  useLayoutEffect(() => {
+    if (shouldReduceMotion) return undefined;
+    const context = gsap.context(() => {
+      gsap.from("span", {
+        opacity: 0.16,
+        stagger: 0.1,
+        ease: "none",
+        scrollTrigger: { trigger: leadRef.current, start: "top 85%", end: "bottom 50%", scrub: 0.4 },
+      });
+    }, leadRef);
+    return () => context.revert();
+  }, [shouldReduceMotion]);
+
+  return (
+    <h2 ref={leadRef} className="about-lead">
+      {lead.split(" ").map((word, index) => <span key={index}>{word} </span>)}
+    </h2>
+  );
+}
+
 export default function About() {
   return (
-    <section className="section section-about" id="about">
+    <section className="section" id="about">
       <div className="content-width">
-        <SectionTitle eyebrow="About" title="I build web and mobile apps." number="01" />
+        <ScrollLead />
         <div className="about-layout">
-          <Reveal className="about-lead">
-            <div className="about-lead-heading">
-              <span className="about-lead-label">Developer profile</span>
-              <span className="about-mark" aria-hidden="true">“</span>
-            </div>
-            <p>Building <em>full-stack web apps</em> and cross-platform mobile apps.</p>
-            <div className="about-lead-footer">
-              <div className="about-location"><FiMapPin aria-hidden="true" /> {portfolio.location}</div>
-              <ul className="about-specialties" aria-label="Development focus">
-                <li>MERN Stack</li>
-                <li>Flutter</li>
-                <li>AI Integration</li>
-              </ul>
-            </div>
+          <Reveal className="about-stats">
+            <AnimatedMetric value={24} label="Projects completed" />
+            <AnimatedMetric value={43} label="Cities worldwide" />
           </Reveal>
-          <Reveal className="about-details">
-            <div className="about-copy">
-              {portfolio.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            </div>
-            <p className="about-currently"><span>Currently</span> I’m building Flutter apps with Firebase and Supabase and working on full-stack MERN projects.</p>
-            <div className="about-stats" aria-label="Portfolio statistics">
-              <AnimatedMetric value={24} label="Projects completed" />
-              <AnimatedMetric value={43} label="Cities worldwide" />
-            </div>
-            <a className="text-link about-link" href="#experience">Explore my experience <FiArrowUpRight aria-hidden="true" /></a>
+          <Reveal className="about-copy">
+            {portfolio.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <p><strong>Currently:</strong> I’m building Flutter apps with Firebase and Supabase and working on full-stack MERN projects.</p>
           </Reveal>
         </div>
       </div>

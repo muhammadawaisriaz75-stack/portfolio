@@ -3,10 +3,10 @@ import { FiArrowUpRight, FiMenu, FiX } from "react-icons/fi";
 import ThemeToggle from "./ThemeToggle.jsx";
 
 const links = [
-  ["About", "about"],
-  ["Skills", "skills"],
-  ["Experience", "experience"],
   ["Projects", "projects"],
+  ["About", "about"],
+  ["Experience", "experience"],
+  ["Skills", "skills"],
   ["Education", "education"],
 ];
 
@@ -37,8 +37,7 @@ export default function Navbar({ theme, onToggleTheme }) {
     <header className="site-header">
       <nav className="nav-shell" aria-label="Main navigation">
         <a className="brand" href="#home" onClick={closeMenu} aria-label="Muhammad Awais, home">
-          <span className="brand-mark">M<span>.</span></span>
-          <span className="brand-name">Muhammad Awais</span>
+          Muhammad Awais
         </a>
         <div className={`nav-links ${menuOpen ? "is-open" : ""}`}>
           {links.map(([label, id]) => (

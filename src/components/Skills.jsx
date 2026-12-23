@@ -1,51 +1,50 @@
-import { FiCode, FiCpu, FiDatabase, FiLayers, FiMonitor, FiSmartphone, FiTool, FiZap } from "react-icons/fi";
-import { motion, useReducedMotion } from "framer-motion";
 import { portfolio } from "../data/portfolio.js";
 import Reveal from "./Reveal.jsx";
 import SectionTitle from "./SectionTitle.jsx";
-import SkillBadge from "./SkillBadge.jsx";
+import TechIcon from "./TechIcon.jsx";
 
-const icons = {
-  frontend: FiMonitor,
-  backend: FiCode,
-  database: FiDatabase,
-  mobile: FiSmartphone,
-  devops: FiZap,
-  ai: FiCpu,
-  concepts: FiLayers,
-  tools: FiTool,
+// Skills whose name differs from the one used in a project's techStack.
+const techNames = {
+  "JavaScript (ES6+)": "JavaScript",
+  "JWT Authentication": "JWT",
 };
 
-export default function Skills() {
-  const shouldReduceMotion = useReducedMotion();
+function Skill({ skill, onSelectTech }) {
+  const tech = techNames[skill] ?? skill;
+  const count = portfolio.projects.filter((project) => project.techStack.includes(tech)).length;
+
+  if (!count) return <li><TechIcon technology={skill} /> {skill}</li>;
 
   return (
-    <section className="section section-skills" id="skills">
+    <li>
+      <a
+        className="skill-link"
+        href="#projects"
+        onClick={() => onSelectTech(tech)}
+        aria-label={`${skill}: show ${count} ${count === 1 ? "project" : "projects"}`}
+      >
+        <TechIcon technology={skill} /> <span>{skill}</span> <small>{count}</small>
+      </a>
+    </li>
+  );
+}
+
+export default function Skills({ onSelectTech }) {
+  return (
+    <section className="section" id="skills">
       <div className="content-width">
-        <SectionTitle eyebrow="Skills" title="Tools I use." subtitle="I use this stack across MERN web projects and Flutter apps." number="03" />
-        <div className="skills-grid">
-          {portfolio.skills.map((group, groupIndex) => {
-            const Icon = icons[group.icon];
-            return (
-              <Reveal key={group.category} delay={(groupIndex % 4) * 0.07}>
-                <motion.article
-                  className="skill-group"
-                  whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                  transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <div className="skill-group-heading">
-                    <span className="skill-icon"><Icon aria-hidden="true" /></span>
-                    <h3>{group.category}</h3>
-                  </div>
-                  <div className="skill-badges">
-                    {group.items.map((skill) => (
-                      <SkillBadge key={skill}>{skill}</SkillBadge>
-                    ))}
-                  </div>
-                </motion.article>
-              </Reveal>
-            );
-          })}
+        <SectionTitle title="Tools I use" subtitle="Select an underlined tool to see the projects I built with it." />
+        <div className="ruled-list">
+          {portfolio.skills.map((group) => (
+            <Reveal key={group.category}>
+              <div className="ruled-row skill-row">
+                <h3 className="ruled-aside">{group.category}</h3>
+                <ul className="skill-list">
+                  {group.items.map((skill) => <Skill key={skill} skill={skill} onSelectTech={onSelectTech} />)}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

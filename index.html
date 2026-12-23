@@ -18,7 +18,9 @@
       content="Muhammad Awais is a MERN Stack &amp; Flutter developer from Lahore, Pakistan. Explore web and mobile apps built with React, Node.js, Flutter, Firebase and Supabase."
     />
     <meta property="og:url" content="https://mirzaawaisriaz.vercel.app/" />
-    <meta property="og:image" content="https://mirzaawaisriaz.vercel.app/og-image.svg" />
+    <meta property="og:image" content="https://mirzaawaisriaz.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Muhammad Awais, MERN Stack and Flutter developer from Lahore" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Muhammad Awais | MERN Stack &amp; Flutter Developer in Lahore" />
@@ -27,13 +29,13 @@
       content="Muhammad Awais is a MERN Stack &amp; Flutter developer from Lahore, Pakistan. Explore web and mobile apps built with React, Node.js, Flutter, Firebase and Supabase."
     />
     <meta name="twitter:url" content="https://mirzaawaisriaz.vercel.app/" />
-    <meta name="twitter:image" content="https://mirzaawaisriaz.vercel.app/og-image.svg" />
+    <meta name="twitter:image" content="https://mirzaawaisriaz.vercel.app/og-image.jpg" />
     <meta name="twitter:image:alt" content="Muhammad Awais, MERN Stack and Flutter developer from Lahore" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap"
       rel="stylesheet"
     />
     <script type="application/ld+json">
@@ -66,8 +68,23 @@
       }
     </script>
     <title>Muhammad Awais | MERN Stack &amp; Flutter Developer in Lahore</title>
+    <style>
+      #preloader { --progress: 0%; position: fixed; z-index: 300; inset: 0; overflow: hidden; background: #c4f36b; }
+      .preloader-panel { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: max(20px, 4.2vw); background: #0b0d0a; color: #f2f3ef; font-family: "Archivo", system-ui, sans-serif; }
+      .preloader-name { opacity: 0; font-size: clamp(36px, 9vw, 150px); font-stretch: 112%; font-weight: 800; line-height: 1; letter-spacing: -.035em; color: transparent; background: linear-gradient(90deg, #c4f36b var(--progress), #2b3024 var(--progress)); -webkit-background-clip: text; background-clip: text; transition: opacity .25s ease; }
+      .preloader-name span { display: block; padding-bottom: .08em; }
+      .is-named .preloader-name { opacity: 1; }
+      .preloader-count { font-size: clamp(18px, 2vw, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
+    </style>
+    <noscript><style>#preloader { display: none; }</style></noscript>
   </head>
   <body>
+    <div id="preloader" role="status" aria-label="Loading" data-lenis-prevent>
+      <div class="preloader-panel" aria-hidden="true">
+        <div class="preloader-name"><span>Muhammad</span><span>Awais</span></div>
+        <div class="preloader-count">0%</div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

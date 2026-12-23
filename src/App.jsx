@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { MotionConfig } from "framer-motion";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
@@ -10,7 +11,6 @@ import Experience from "./components/Experience.jsx";
 import Footer from "./components/Footer.jsx";
 import Hero from "./components/Hero.jsx";
 import Navbar from "./components/Navbar.jsx";
-import PageLoader from "./components/PageLoader.jsx";
 import Projects from "./components/Projects.jsx";
 import Skills from "./components/Skills.jsx";
 import SitePolish from "./components/SitePolish.jsx";
@@ -27,7 +27,7 @@ function getInitialTheme() {
 
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
-  const [introReady, setIntroReady] = useState(false);
+  const [tech, setTech] = useState("");
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -37,6 +37,20 @@ export default function App() {
       // Theme remains available for this session even when storage is blocked.
     }
   }, [theme]);
+
+  useEffect(() => {
+    // Filtering projects changes the page height, which moves every reveal below it.
+    let timer;
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    });
+    observer.observe(document.body);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -56,19 +70,43 @@ export default function App() {
     };
   }, []);
 
+  function toggleTheme(event) {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reducedMotion) {
+      setTheme(nextTheme);
+      return;
+    }
+
+    // The new theme opens as a circle from the toggle button.
+    const button = event.currentTarget.getBoundingClientRect();
+    const x = button.left + button.width / 2;
+    const y = button.top + button.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setTheme(nextTheme));
+      document.documentElement.dataset.theme = nextTheme;
+    });
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(.22, 1, .36, 1)", pseudoElement: "::view-transition-new(root)" },
+      );
+    }).catch(() => {}); // A skipped transition still applies the theme.
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <>
-        <PageLoader onComplete={() => setIntroReady(true)} />
         <SitePolish />
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <Navbar theme={theme} onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")} />
+        <Navbar theme={theme} onToggleTheme={toggleTheme} />
         <main id="main-content">
-          <Hero introReady={introReady} />
+          <Hero />
+          <Projects tech={tech} onClearTech={() => setTech("")} />
           <About />
-          <Skills />
           <Experience />
-          <Projects />
+          <Skills onSelectTech={setTech} />
           <Education />
           <Contact />
         </main>

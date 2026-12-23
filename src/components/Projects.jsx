@@ -1,47 +1,69 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { FiX } from "react-icons/fi";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { portfolio } from "../data/portfolio.js";
 import SectionTitle from "./SectionTitle.jsx";
 import ProjectCard from "./ProjectCard.jsx";
+import ProjectModal from "./ProjectModal.jsx";
 
 const filters = ["All", "Full-Stack", "Frontend", "Mobile"];
 const defaultProjectCount = 6;
 
-export default function Projects() {
+// Widths that always fill the 12-column grid, whichever filter is active.
+function getCardSize(index, total) {
+  if (total < 6) return total % 2 && index === 0 ? "wide" : "half";
+  if (index === 0) return "wide";
+  return index <= 2 ? "half" : "third";
+}
+
+export default function Projects({ tech, onClearTech }) {
   const [filter, setFilter] = useState("All");
   const [showAll, setShowAll] = useState(false);
+  const [openId, setOpenId] = useState(null);
   const shouldReduceMotion = useReducedMotion();
   const projects = useMemo(
-    () => filter === "All"
-      ? portfolio.projects
-      : portfolio.projects.filter((project) => project.category === filter),
-    [filter],
+    () => portfolio.projects.filter((project) => tech
+      ? project.techStack.includes(tech)
+      : filter === "All" || project.category === filter),
+    [filter, tech],
   );
   const visibleProjects = showAll ? projects : projects.slice(0, defaultProjectCount);
 
+  const activeFilter = tech ? "" : filter;
+  const openProject = projects.find((project) => project.id === openId);
+
+  const closeProject = useCallback(() => setOpenId(null), []);
+  const stepProject = useCallback((direction) => {
+    setOpenId((current) => {
+      const index = projects.findIndex((project) => project.id === current);
+      return projects[(index + direction + projects.length) % projects.length].id;
+    });
+  }, [projects]);
+
   function selectFilter(category) {
+    onClearTech();
     setFilter(category);
     setShowAll(false);
   }
 
   return (
-    <section className="section section-projects" id="projects">
+    <section className="section section-soft" id="projects">
       <div className="content-width">
-        <SectionTitle eyebrow="Work" title="Selected projects." subtitle="Full-stack web apps, frontend builds, and Flutter mobile projects." number="02" />
+        <SectionTitle title="Selected projects" subtitle="Full-stack web apps, frontend builds, and Flutter mobile projects." />
         <div className="project-toolbar">
-          <p><span>{String(projects.length).padStart(2, "0")}</span> projects</p>
           <div className="project-filters" role="group" aria-label="Filter projects by category">
             {filters.map((item) => (
               <motion.button
                 key={item}
                 type="button"
-                className={filter === item ? "filter-active" : ""}
-                aria-pressed={filter === item}
+                className={activeFilter === item ? "filter-active" : ""}
+                aria-pressed={activeFilter === item}
                 onClick={() => selectFilter(item)}
                 whileHover={shouldReduceMotion ? undefined : { y: -1 }}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
               >
-                {filter === item && (
+                {activeFilter === item && (
                   <motion.span
                     className="filter-indicator"
                     layoutId="project-filter-indicator"
@@ -52,15 +74,20 @@ export default function Projects() {
               </motion.button>
             ))}
           </div>
+          {tech && (
+            <button className="tech-filter" type="button" onClick={onClearTech} aria-label={`Remove filter: ${tech}`}>
+              Built with {tech} <FiX aria-hidden="true" />
+            </button>
+          )}
         </div>
         <div className="projects-grid" id="projects-list">
           <AnimatePresence mode="popLayout" initial={false}>
             {visibleProjects.map((project, index) => (
               <motion.div
-                className={`project-card-slot${project.featured ? " project-card-slot-featured" : ""}`}
+                className={`project-card-slot slot-${getCardSize(index, visibleProjects.length)}`}
                 key={project.id}
                 layout={!shouldReduceMotion}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 30, scale: 0.97 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: 14, scale: 0.98 }}
                 transition={{
@@ -69,7 +96,7 @@ export default function Projects() {
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
-                <ProjectCard project={project} />
+                <ProjectCard project={project} onOpen={() => setOpenId(project.id)} />
               </motion.div>
             ))}
           </AnimatePresence>
@@ -77,7 +104,7 @@ export default function Projects() {
         {projects.length > defaultProjectCount && (
           <div className="projects-more">
             <button
-              className="button button-quiet"
+              className="button button-outline"
               type="button"
               onClick={() => setShowAll((current) => !current)}
               aria-expanded={showAll}
@@ -91,6 +118,14 @@ export default function Projects() {
           </div>
         )}
       </div>
+      {createPortal(
+        <AnimatePresence>
+          {openProject && (
+            <ProjectModal project={openProject} onClose={closeProject} onStep={stepProject} canStep={projects.length > 1} />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </section>
   );
 }

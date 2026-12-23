@@ -5,7 +5,7 @@ Lahore, Pakistan
 Email: muhammadawaisriaz75@gmail.com
 Phone: +92-329-6449013
 LinkedIn: https://www.linkedin.com/in/muhammad-awais-57981335a
-GitHub: Add GitHub link
+GitHub: https://github.com/muhammadawaisriaz75-stack
 
 ABOUT
 Currently working as a Full-Stack Developer at BriskDev, building complete web applications with React.js, Node.js, Express.js and MongoDB. Strong frontend foundation in JavaScript (ES6+) and Tailwind CSS, with experience in reusable components, REST APIs, JWT authentication and mobile-first layouts. Familiar with CI/CD pipelines for automated testing and deployment, and experienced in using AI coding agents to build and ship applications faster. I am also a Flutter developer with 1+ year of experience building cross-platform mobile apps with Flutter and Dart, using Firebase and Supabase for authentication, databases and backend services. Committed to clean, maintainable code and continuous learning.

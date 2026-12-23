@@ -1,134 +1,129 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { FiArrowDown, FiArrowUpRight, FiGithub, FiLinkedin, FiSmartphone } from "react-icons/fi";
+import { FiArrowDown, FiArrowUpRight, FiGithub, FiLinkedin } from "react-icons/fi";
 import { portfolio } from "../data/portfolio.js";
 import { gsap } from "../lib/gsap.js";
+import { introReady } from "../lib/preloader.js";
+import LahoreClock from "./LahoreClock.jsx";
 
-function useTypingEffect(words) {
-  const [wordIndex, setWordIndex] = useState(0);
-  const [text, setText] = useState("");
-  const [deleting, setDeleting] = useState(false);
+function HeroPortrait() {
+  const stageRef = useRef(null);
+  const previewRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [flipped, setFlipped] = useState(false);
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setText(words[0]);
-      return undefined;
-    }
-    const word = words[wordIndex];
-    const finishedTyping = text === word;
-    const delay = finishedTyping ? 1600 : deleting ? 42 : 82;
-    const timer = window.setTimeout(() => {
-      if (!deleting && text === word) {
-        setDeleting(true);
-      } else if (deleting && text.length === 0) {
-        setDeleting(false);
-        setWordIndex((index) => (index + 1) % words.length);
-      } else {
-        setText(word.slice(0, text.length + (deleting ? -1 : 1)));
-      }
-    }, delay);
-    return () => window.clearTimeout(timer);
-  }, [deleting, text, wordIndex, words]);
+  // Sweep the lens across once so visitors discover the second photo.
+  useLayoutEffect(() => {
+    if (shouldReduceMotion) return undefined;
+    const stage = stageRef.current;
+    let active = true;
+    introReady.then(() => {
+      if (!active) return;
+      previewRef.current = gsap.fromTo(
+        stage,
+        { "--lens-x": "24%", "--lens-y": "78%" },
+        {
+          "--lens-x": "74%",
+          "--lens-y": "62%",
+          duration: 2,
+          delay: 1.6,
+          ease: "sine.inOut",
+          immediateRender: false,
+          scrollTrigger: { trigger: stage, start: "top 55%", once: true },
+          onStart: () => stage.classList.add("is-peeking"),
+          onComplete: () => stage.classList.remove("is-peeking"),
+        },
+      );
+    });
+    return () => {
+      active = false;
+      previewRef.current?.scrollTrigger?.kill();
+      previewRef.current?.kill();
+      stage.classList.remove("is-peeking");
+    };
+  }, [shouldReduceMotion]);
 
-  return text;
+  function moveLens(event) {
+    if (event.pointerType !== "mouse") return;
+    previewRef.current?.kill();
+    const stage = stageRef.current;
+    const bounds = stage.getBoundingClientRect();
+    stage.style.setProperty("--lens-x", `${event.clientX - bounds.left}px`);
+    stage.style.setProperty("--lens-y", `${event.clientY - bounds.top}px`);
+    stage.classList.add("is-peeking");
+  }
+
+  return (
+    <div
+      ref={stageRef}
+      className={`hero-stage${flipped ? " is-flipped" : ""}`}
+      onPointerMove={moveLens}
+      onPointerLeave={() => stageRef.current.classList.remove("is-peeking")}
+      onClick={() => setFlipped((current) => !current)}
+    >
+      <div className="hero-layer">
+        <img
+          src="/portrait-formal.webp"
+          alt="Muhammad Awais, MERN Stack and Flutter developer from Lahore"
+          width="900"
+          height="1349"
+          fetchPriority="high"
+        />
+      </div>
+      <div className="hero-layer hero-layer-casual" aria-hidden="true">
+        <img src="/portrait-casual.webp" alt="" width="900" height="1349" decoding="async" />
+      </div>
+    </div>
+  );
 }
 
-export default function Hero({ introReady }) {
-  const role = useTypingEffect(portfolio.roles);
+export default function Hero() {
   const heroRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
   useLayoutEffect(() => {
-    const root = heroRef.current;
-    if (!root || !introReady || shouldReduceMotion) return undefined;
+    if (shouldReduceMotion) return undefined;
 
+    let active = true;
+    let timeline;
     const context = gsap.context(() => {
-      const timeline = gsap.timeline();
+      timeline = gsap.timeline({ paused: true, defaults: { ease: "power4.out" } })
+        .from(".hero-stage", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.1, clearProps: "clipPath" })
+        .from(".hero-line > span", { yPercent: 110, duration: 0.9, stagger: 0.1 }, 0.15)
+        .from(".hero-stage .hero-layer:first-child img", { yPercent: 14, duration: 1.1 }, 0.25)
+        .from(".hero-fade", { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.08 }, 0.55);
+    }, heroRef);
+    introReady.then(() => { if (active) timeline.play(); });
 
-      timeline
-        .fromTo(".hero-kicker", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" })
-        .fromTo("#hero-title", { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: "power3.out" }, "-=0.25")
-        .fromTo(".hero-intro", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.58, ease: "power3.out" }, "-=0.28")
-        .fromTo(".hero-mobile-highlight", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.48, ease: "power3.out" }, "-=0.22")
-        .fromTo(".hero-actions .button", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.46, stagger: 0.09, ease: "power3.out" }, "-=0.18")
-        .fromTo(".hero-art", { autoAlpha: 0, y: 24, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.82, ease: "power3.out" }, "<")
-        .fromTo(".hero-bottom", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.48, ease: "power3.out" }, "-=0.48");
-    }, root);
-
-    return () => context.revert();
-  }, [introReady, shouldReduceMotion]);
+    return () => {
+      active = false;
+      context.revert();
+    };
+  }, [shouldReduceMotion]);
 
   return (
     <section ref={heroRef} className="hero-section" id="home" aria-labelledby="hero-title">
-      <div className="hero-grid" aria-hidden="true" />
-      <div className="hero-content content-width">
-        <div className="hero-copy">
-          <p className="hero-kicker"><span className="status-dot" /> {portfolio.title}</p>
-          <h1 id="hero-title">
-            Muhammad
-            <br />
-            <span className="hero-highlight">Awais.</span>
-          </h1>
-          <p className="hero-intro">
-            <span className="typing-role">{role}<span className="typing-cursor" /></span>
-            <br className="desktop-break" /> {portfolio.tagline}
-          </p>
-          <p className="hero-mobile-highlight">
-            <FiSmartphone aria-hidden="true" />
-            <span><strong>Mobile Development</strong> · Flutter apps with Firebase and Supabase</span>
-          </p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#projects">
-              View Projects <FiArrowUpRight aria-hidden="true" />
-            </a>
-            <a className="button button-quiet" href="/muhammad-awais-cv.txt" download>
-              Download CV <FiArrowDown aria-hidden="true" />
-            </a>
-            <a className="button button-outline" href="#contact">Contact Me</a>
-          </div>
-          <div className="hero-bottom">
-            <div className="social-links" aria-label="Social links">
-              <a href={portfolio.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn profile">
-                <FiLinkedin aria-hidden="true" />
-              </a>
-              <a href={portfolio.github} aria-label="GitHub profile">
-                <FiGithub aria-hidden="true" />
-              </a>
-              <span className="social-divider" />
-              <span className="hero-location">{portfolio.location}</span>
-            </div>
-            <a className="scroll-cue" href="#about">
-              Scroll to explore <span><FiArrowDown aria-hidden="true" /></span>
-            </a>
-          </div>
+      <div className="hero-copy">
+        <p className="hero-status hero-fade"><span className="status-dot" /> Full-Stack Developer at BriskDev</p>
+        <h1 id="hero-title">
+          <span className="hero-line"><span>Muhammad</span></span>{" "}
+          <span className="hero-line"><span>Awais</span></span>
+        </h1>
+        <p className="hero-intro hero-fade">
+          MERN Stack and Flutter developer from Lahore. I build web apps with React and Node.js, and mobile apps with Flutter.
+        </p>
+        <div className="hero-actions hero-fade">
+          <a className="button button-primary" href="#projects">View projects <FiArrowDown aria-hidden="true" /></a>
+          <a className="button button-outline" href="#contact">Contact me <FiArrowUpRight aria-hidden="true" /></a>
         </div>
-        <div className="hero-art">
-          <div className="art-orbit orbit-one" aria-hidden="true" />
-          <div className="art-orbit orbit-two" aria-hidden="true" />
-          <div className="art-core">
-            <img
-              src="/Professional%20Portrait%20in%20Black%20Attire.png"
-              alt="Muhammad Awais, MERN Stack and Flutter developer from Lahore"
-              width="1024"
-              height="1535"
-              fetchPriority="high"
-              decoding="async"
-            />
-            <i aria-hidden="true" />
-          </div>
-          <div className="code-card code-card-top" aria-hidden="true">
-            <span className="code-dot" />
-            <span>const</span> stack = <b>&quot;MERN + Flutter&quot;</b>;
-          </div>
-          <div className="code-card code-card-bottom" aria-hidden="true">
-            <span className="code-line"><i>01</i> const web = <b>&quot;React + Node&quot;</b>;</span>
-            <span className="code-line"><i>02</i> const mobile = <b>&quot;Flutter&quot;</b>;</span>
-            <span className="code-line"><i>03</i> export {"{"} web, mobile {"}"}</span>
-          </div>
-          <span className="art-label label-top" aria-hidden="true">FULL-STACK<br />DEVELOPER</span>
-          <span className="art-label label-bottom" aria-hidden="true">LAHORE · PK</span>
+        <div className="hero-bottom hero-fade">
+          <a href={portfolio.github} target="_blank" rel="noreferrer"><FiGithub aria-hidden="true" /> GitHub</a>
+          <a href={portfolio.linkedin} target="_blank" rel="noreferrer"><FiLinkedin aria-hidden="true" /> LinkedIn</a>
+          <a href="/muhammad-awais-cv.pdf" download><FiArrowDown aria-hidden="true" /> Download CV</a>
+          <LahoreClock />
         </div>
       </div>
+      <HeroPortrait />
     </section>
   );
 }

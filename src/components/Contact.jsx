@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FiArrowUpRight, FiCheck, FiLoader, FiMail, FiMapPin, FiPhone, FiSend } from "react-icons/fi";
+import { FiArrowUpRight, FiCheck, FiCopy, FiLoader, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import { portfolio } from "../data/portfolio.js";
 import Reveal from "./Reveal.jsx";
 import SectionTitle from "./SectionTitle.jsx";
@@ -19,6 +19,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ kind: "", message: "" });
   const [sending, setSending] = useState(false);
+  const [copied, setCopied] = useState(false);
   const lastSubmissionAt = useRef(0);
 
   useEffect(() => {
@@ -27,6 +28,16 @@ export default function Contact() {
     const timeout = window.setTimeout(() => setStatus({ kind: "", message: "" }), 4500);
     return () => window.clearTimeout(timeout);
   }, [status]);
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(portfolio.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard access can be blocked; the address stays visible and selectable.
+    }
+  }
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -53,7 +64,8 @@ export default function Contact() {
 
     const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
     if (!endpoint?.trim()) {
-      setStatus({ kind: "error", message: "The contact form is not configured. Set VITE_FORMSPREE_ENDPOINT in the root .env file." });
+      console.error("VITE_FORMSPREE_ENDPOINT is not set.");
+      setStatus({ kind: "error", message: `The form isn't available right now. Please email me at ${portfolio.email}.` });
       return;
     }
 
@@ -115,15 +127,18 @@ export default function Contact() {
   return (
     <section className="section section-contact" id="contact">
       <div className="content-width">
-        <SectionTitle eyebrow="Contact" title="Let’s work together." subtitle="Have a project or an idea? Send me a message." number="04" />
+        <SectionTitle title="Let’s work together" subtitle="Tell me about your project or idea, or email me directly." />
         <div className="contact-layout">
-          <Reveal className="contact-info">
-            <h3>Tell me what you’re building.</h3>
-            <p>Tell me about your project or idea, or email me directly.</p>
+          <Reveal>
+            <div className="contact-info">
             <a href={`mailto:${portfolio.email}`}><span><FiMail /></span><div><small>Email me</small>{portfolio.email}</div><FiArrowUpRight className="contact-link-arrow" /></a>
             <a href={`tel:${portfolio.phone.replaceAll("-", "")}`}><span><FiPhone /></span><div><small>Call me</small>{portfolio.phone}</div><FiArrowUpRight className="contact-link-arrow" /></a>
             <div className="contact-location"><span><FiMapPin /></span><div><small>Based in</small>{portfolio.location}</div></div>
-            <div className="contact-stamp" aria-hidden="true"><FiSend /><span>FREELANCE &amp;<br />COLLABORATION</span></div>
+            </div>
+            <button className="button button-outline copy-email" type="button" onClick={copyEmail}>
+              {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
+              <span aria-live="polite">{copied ? "Email copied" : "Copy email address"}</span>
+            </button>
           </Reveal>
           <Reveal className="contact-form-card">
             <form onSubmit={handleSubmit} noValidate>
