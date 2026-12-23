@@ -4,7 +4,8 @@ import { portfolio } from "../data/portfolio.js";
 import Reveal from "./Reveal.jsx";
 import SectionTitle from "./SectionTitle.jsx";
 
-const initialForm = { name: "", email: "", message: "" };
+const initialForm = { name: "", email: "", topic: "", message: "" };
+const topics = ["Website", "Web app", "Mobile app", "AI or automation", "Job opportunity"];
 
 function validate(form) {
   const errors = {};
@@ -21,13 +22,12 @@ export default function Contact() {
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
   const lastSubmissionAt = useRef(0);
+  const successRef = useRef(null);
 
   useEffect(() => {
-    if (status.kind !== "success") return undefined;
-
-    const timeout = window.setTimeout(() => setStatus({ kind: "", message: "" }), 4500);
-    return () => window.clearTimeout(timeout);
-  }, [status]);
+    // The form unmounts on success, so move focus to the confirmation.
+    if (status.kind === "success") successRef.current?.focus();
+  }, [status.kind]);
 
   async function copyEmail() {
     try {
@@ -44,6 +44,12 @@ export default function Contact() {
     setForm((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: "" }));
     if (status.kind) setStatus({ kind: "", message: "" });
+  }
+
+  function checkEmail(event) {
+    // Skip when the visitor is already pressing Send: submitting validates every field.
+    if (!form.email.trim() || event.relatedTarget?.type === "submit") return;
+    setErrors((current) => ({ ...current, email: validate(form).email ?? "" }));
   }
 
   async function handleSubmit(event) {
@@ -91,6 +97,7 @@ export default function Contact() {
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
+          ...(form.topic && { topic: form.topic }),
           message: form.message.trim(),
         }),
       });
@@ -115,8 +122,9 @@ export default function Contact() {
 
       setForm(initialForm);
       setErrors({});
-      setStatus({ kind: "success", message: "Thanks! Your message has been sent, I'll reply soon." });
+      setStatus({ kind: "success", message: "" });
     } catch (error) {
+      lastSubmissionAt.current = 0; // A failed message can be retried right away.
       const errorMessage = error instanceof Error ? error.message : "An unexpected network error occurred.";
       setStatus({ kind: "error", message: `Sorry, your message couldn't be sent: ${errorMessage}` });
     } finally {
@@ -141,35 +149,57 @@ export default function Contact() {
             </button>
           </Reveal>
           <Reveal className="contact-form-card">
+            {status.kind === "success" ? (
+              <div className="form-success">
+                <span className="form-success-icon"><FiCheck aria-hidden="true" /></span>
+                <h3 ref={successRef} tabIndex="-1">Message sent</h3>
+                <p>Thanks for writing. I&apos;ll reply to you by email soon.</p>
+                <button className="button button-outline" type="button" onClick={() => setStatus({ kind: "", message: "" })}>
+                  Send another message
+                </button>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} noValidate>
               <div className="contact-honeypot" aria-hidden="true">
                 <label htmlFor="contact-check">Leave this field empty</label>
                 <input id="contact-check" name="contact_check" type="text" tabIndex="-1" autoComplete="off" />
               </div>
-              <div className="form-field">
-                <label htmlFor="name">Your name</label>
-                <input id="name" name="name" type="text" autoComplete="name" placeholder="Jane Smith" value={form.name} onChange={updateField} required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
-                {errors.name && <span className="field-error" id="name-error">{errors.name}</span>}
+              <div className="form-pair">
+                <div className="form-field">
+                  <label htmlFor="name">Your name</label>
+                  <input id="name" name="name" type="text" autoComplete="name" placeholder="Jane Smith" value={form.name} onChange={updateField} required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
+                  {errors.name && <span className="field-error" id="name-error">{errors.name}</span>}
+                </div>
+                <div className="form-field">
+                  <label htmlFor="email">Email address</label>
+                  <input id="email" name="email" type="email" autoComplete="email" placeholder="jane@example.com" value={form.email} onChange={updateField} onBlur={checkEmail} required aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} />
+                  {errors.email && <span className="field-error" id="email-error">{errors.email}</span>}
+                </div>
               </div>
-              <div className="form-field">
-                <label htmlFor="email">Email address</label>
-                <input id="email" name="email" type="email" autoComplete="email" placeholder="jane@example.com" value={form.email} onChange={updateField} required aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} />
-                {errors.email && <span className="field-error" id="email-error">{errors.email}</span>}
-              </div>
+              <fieldset className="topic-field">
+                <legend>What do you need? <small>Optional</small></legend>
+                <div className="topic-options">
+                  {topics.map((topic) => (
+                    <label key={topic}>
+                      <input type="radio" name="topic" value={topic} checked={form.topic === topic} onChange={updateField} />
+                      <span>{topic}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <div className="form-field">
                 <label htmlFor="message">Your message</label>
-                <textarea id="message" name="message" rows="4" placeholder="Tell me about your project..." value={form.message} onChange={updateField} required aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} />
+                <textarea id="message" name="message" rows="5" placeholder="What are you building, and when do you need it?" value={form.message} onChange={updateField} required aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} />
                 {errors.message && <span className="field-error" id="message-error">{errors.message}</span>}
               </div>
               <button className="button button-primary submit-button" type="submit" disabled={sending}>
-                {sending ? <><FiLoader className="submit-spinner" aria-hidden="true" /> Sending...</> : <>Send Message <FiArrowUpRight aria-hidden="true" /></>}
+                {sending ? <><FiLoader className="submit-spinner" aria-hidden="true" /> Sending...</> : <>Send message <FiArrowUpRight aria-hidden="true" /></>}
               </button>
               {status.message && (
-                <p className={`form-status status-${status.kind}`} role="status" aria-live="polite">
-                  {status.kind === "success" && <FiCheck aria-hidden="true" />} {status.message}
-                </p>
+                <p className={`form-status status-${status.kind}`} role="alert">{status.message}</p>
               )}
             </form>
+            )}
           </Reveal>
         </div>
       </div>
