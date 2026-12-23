@@ -13,17 +13,19 @@ function Skill({ skill, onSelectTech }) {
   const tech = techNames[skill] ?? skill;
   const count = portfolio.projects.filter((project) => project.techStack.includes(tech)).length;
 
-  if (!count) return <li><TechIcon technology={skill} /> {skill}</li>;
+  if (!count) return <li className="skill-tile"><TechIcon technology={skill} /> {skill}</li>;
+
+  const unit = count === 1 ? "project" : "projects";
 
   return (
     <li>
       <a
-        className="skill-link"
+        className="skill-tile skill-link"
         href="#projects"
         onClick={() => onSelectTech(tech)}
-        aria-label={`${skill}: show ${count} ${count === 1 ? "project" : "projects"}`}
+        aria-label={`${skill}: show ${count} ${unit}`}
       >
-        <TechIcon technology={skill} /> <span>{skill}</span> <small>{count}</small>
+        <TechIcon technology={skill} /> {skill} <small>{count}<span> {unit}</span></small>
       </a>
     </li>
   );
@@ -33,7 +35,7 @@ export default function Skills({ onSelectTech }) {
   return (
     <section className="section" id="skills">
       <div className="content-width">
-        <SectionTitle title="Tools I use" subtitle="Select an underlined tool to see the projects I built with it." />
+        <SectionTitle title="Tools I use" subtitle="Select a tool with a project count to see what I built with it." />
         <div className="ruled-list">
           {portfolio.skills.map((group) => (
             <Reveal key={group.category}>
